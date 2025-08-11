@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import org.springframework.stereotype.Service;
 
 import com.impact.absenceadmin.model.AbsenceBalance;
+import com.impact.absenceadmin.model.AbsenceRequest;
 import com.impact.absenceadmin.model.User;
 import com.impact.absenceadmin.repository.AbsenceBalanceRepository;
 
@@ -27,14 +28,31 @@ public class AbsenceBalanceService {
     }
 
     // Update remaining days (e.g., after approval or cancellation)
-    public AbsenceBalance updateRemainingDays(User user, int daysUsed) {
+    public AbsenceBalance updateRemainingDays(User user, int days, AbsenceRequest.Status status) {
         AbsenceBalance balance = absenceBalanceRepository.findByUser(user)
             .orElseThrow(() -> new IllegalArgumentException("Leave balance not found"));
 
-        int updatedDays = balance.getRemainingDays() - daysUsed;
-        if (updatedDays < 0) {
-            throw new IllegalArgumentException("Insufficient leave days");
+        int updatedDays = balance.getRemainingDays();
+
+        switch (status) {
+            case PENDING:
+                updatedDays -= days;
+                if (updatedDays < 0) {
+                throw new IllegalArgumentException("Insufficient leave days");
+            }
+                break;
+
+            case REJECTED:
+                updatedDays += days;
+                break;
+
+            case APPROVED:
+                break;
+
+            default:
+                throw new IllegalArgumentException("Unsupported status: " + status);
         }
+
         balance.setRemainingDays(updatedDays);
         return absenceBalanceRepository.save(balance);
     }

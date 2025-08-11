@@ -102,7 +102,7 @@ public class AbsenceRequestService {
         request.setDaysRequested((int) daysRequested);
 
         // Update leave balance before approval
-        absenceBalanceService.updateRemainingDays(request.getUser(), request.getDaysRequested());
+        absenceBalanceService.updateRemainingDays(request.getUser(), request.getDaysRequested(), request.getStatus());
 
         
 
