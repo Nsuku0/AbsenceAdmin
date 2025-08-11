@@ -39,5 +39,16 @@ public class AbsenceBalanceService {
         return absenceBalanceRepository.save(balance);
     }
     
-    // Optional: Reset remaining days for new year or other logic here
+    public AbsenceBalance getLeaveBalance(User user) {
+        AbsenceBalance balance = absenceBalanceRepository.findByUser(user)
+                .orElseGet(() -> initializeLeaveBalance(user));
+
+        int currentYear = LocalDate.now().getYear();
+        if (balance.getBalanceYear() < currentYear) {
+            balance.setBalanceYear(currentYear);
+            balance.setRemainingDays(AbsenceBalance.TOTAL_DAYS);
+        }
+
+        return absenceBalanceRepository.save(balance);
+    }
 }

@@ -7,4 +7,9 @@ import com.impact.absenceadmin.model.User;
 
 public interface AbsenceBalanceRepository extends JpaRepository<AbsenceBalance, Long> {
     Optional<AbsenceBalance> findByUser(User user);
+    
 }
+
+
+
+
