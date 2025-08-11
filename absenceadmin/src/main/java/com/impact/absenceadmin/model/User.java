@@ -26,7 +26,7 @@ public class User {
     private String username;
 
     @Column(nullable = false)
-    private String password; // store hashed password!
+    private String password; 
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

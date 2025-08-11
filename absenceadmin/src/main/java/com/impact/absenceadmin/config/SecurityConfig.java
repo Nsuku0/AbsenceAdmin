@@ -29,6 +29,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                                 .requestMatchers("/api/auth/**").permitAll() // allow register/login endpoints
+                                .requestMatchers("/", "/index.html", "/h2-console", "/js/**").permitAll()
                                 .requestMatchers("/api/manager/**").hasRole("MANAGER")
                                 .requestMatchers("/api/vacations/**").hasRole("EMPLOYEE")
                                 .anyRequest().authenticated()

@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.impact.absenceadmin.model.User;
 import com.impact.absenceadmin.repository.UserRepository;
+import com.impact.absenceadmin.service.AbsenceBalanceService;
 
 import lombok.Data;
 
@@ -22,10 +23,12 @@ public class AuthController {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AbsenceBalanceService absenceBalanceService; 
 
-    public AuthController(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public AuthController(UserRepository userRepository, PasswordEncoder passwordEncoder, AbsenceBalanceService absenceBalanceService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.absenceBalanceService = absenceBalanceService;
     }
 
     @PostMapping("/register")
@@ -39,6 +42,11 @@ public class AuthController {
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setRole(request.getRole());
         userRepository.save(user);
+
+        // Initialize absence balance for the new user
+
+        absenceBalanceService.initializeLeaveBalance(user);
+
 
         return ResponseEntity.ok("User registered successfully");
     }
