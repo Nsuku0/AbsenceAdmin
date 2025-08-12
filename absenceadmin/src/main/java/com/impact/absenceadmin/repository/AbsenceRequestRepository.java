@@ -33,4 +33,12 @@ public interface AbsenceRequestRepository extends JpaRepository<AbsenceRequest, 
         @Param("endDate") LocalDate endDate
     );
 
+    @Query("""
+    SELECT a FROM AbsenceRequest a
+    WHERE a.status IN ('PENDING', 'APPROVED')
+    ORDER BY a.startDate
+    """)
+    List<AbsenceRequest> findActiveRequestsOrderedByStartDate();
+
+
 }

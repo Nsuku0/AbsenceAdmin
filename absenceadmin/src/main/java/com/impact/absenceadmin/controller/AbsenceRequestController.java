@@ -1,7 +1,6 @@
 package com.impact.absenceadmin.controller;
 
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,7 +13,6 @@ import com.impact.absenceadmin.repository.UserRepository;
 import com.impact.absenceadmin.service.AbsenceRequestService;
 
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 
 @RestController
 @RequestMapping("/api/absence")
@@ -30,41 +28,51 @@ public class AbsenceRequestController {
         this.userRepository = userRepository;
     }
 
-    // Get all absence requests
-    @GetMapping
-    public List<AbsenceRequestDTO> getAll() {
-        return absenceRequestService.getAllRequests();
+    @GetMapping("/my-requests")
+    public List<AbsenceRequestDTO> getMyRequests(Authentication auth) {
+        String username = auth.getName();
+
+        // Fetch User entity by username
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+        // Fetch absence requests for this user
+        List<AbsenceRequest> requests = absenceRequestService.getRequestsByUser(user);
+
+        // Map to DTOs
+        return requests.stream()
+            .map(a -> new AbsenceRequestDTO(
+                a.getId(),
+                a.getUser().getUsername(),
+                a.getStartDate(),
+                a.getEndDate(),
+                a.getDaysRequested(),
+                a.getStatus(),
+                a.getCreatedAt(),
+                a.getUpdatedAt(),
+                a.getResolvedBy() != null ? a.getResolvedBy().getUsername() : null
+            ))
+            .toList();
     }
 
+    @GetMapping("/my-requests/status/{status}")
+    public ResponseEntity<List<AbsenceRequestDTO>> getMyRequestsByStatus(@PathVariable AbsenceRequest.Status status, Authentication auth) {
+        String username = auth.getName();
+        User user = userRepository.findByUsername(username)
+            .orElseThrow(() -> new IllegalArgumentException("User not found"));
     
+        List<AbsenceRequestDTO> requests = absenceRequestService.getRequestsByUserAndStatus(user, status);
 
-    // Get absence requests by user ID
-    @GetMapping("/user/{userId}")
-    public ResponseEntity<?> getByUser(@PathVariable Long userId) {
-        Optional<User> userOptional = userRepository.findById(userId);
-    
-        if (userOptional.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-
-        User user = userOptional.get();
-        List<AbsenceRequest> requests = absenceRequestService.getRequestsByUser(user);
         return ResponseEntity.ok(requests);
     }
 
-    @GetMapping("/status/{status}")
-    public List<AbsenceRequestDTO> getRequestsByStatus(@PathVariable AbsenceRequest.Status status) {
-        return absenceRequestService.getRequestsByStatus(status);
-    }
 
 
 
     // Create a new absence request
     @PostMapping("/request")
-    public ResponseEntity<?> createRequest(@RequestBody CreateAbsenceRequestDTO requestDTO) {
+    public ResponseEntity<?> createRequest(@RequestBody CreateAbsenceRequestDTO requestDTO, Authentication authentication) {
         try {
-            // Get the authentication object
-            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
             // Extract the username from the Authentication object
             String username = authentication.getName();
@@ -80,23 +88,6 @@ public class AbsenceRequestController {
         }
     }
 
-    // Update request status (e.g., approve/reject)
-    @PatchMapping("/{id}/status")
-    public ResponseEntity<?> updateStatus(@PathVariable Long id, @RequestParam AbsenceRequest.Status status) {
-        try {
-            AbsenceRequest updatedRequest = absenceRequestService.updateRequestStatus(id, status);
-            return ResponseEntity.ok(updatedRequest);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.notFound().build();
-        }
-    }
-
-    // Delete a request
-    @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteRequest(@PathVariable Long id) {
-        absenceRequestService.deleteRequest(id);
-        return ResponseEntity.noContent().build();
-    }
 }
 
 

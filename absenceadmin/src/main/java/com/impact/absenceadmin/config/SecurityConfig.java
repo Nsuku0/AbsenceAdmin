@@ -4,6 +4,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -15,6 +16,7 @@ import com.impact.absenceadmin.security.CustomUserDetailsService;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
 
     private final CustomUserDetailsService userDetailsService;
@@ -28,12 +30,13 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                                .requestMatchers("/api/auth/**").permitAll() // allow register/login endpoints
-                                .requestMatchers("/", "/index.html", "/h2-console", "/js/**").permitAll()
-                                .requestMatchers("/api/manager/**").hasRole("MANAGER")
-                                .requestMatchers("/api/vacations/**").hasRole("EMPLOYEE")
-                                .anyRequest().authenticated()
+                    .requestMatchers("/api/auth/register").permitAll()
+                    .requestMatchers("/", "/index.html", "/h2-console", "/js/**").permitAll()
+                    .requestMatchers("/api/absence/**").hasRole("EMPLOYEE")
+                    .requestMatchers("/api/manager/absence/**").hasRole("MANAGER")
+                    .anyRequest().permitAll()
                 )
+
                 .httpBasic(withDefaults());
 
         return http.build();

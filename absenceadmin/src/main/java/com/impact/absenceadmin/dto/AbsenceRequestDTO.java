@@ -14,8 +14,9 @@ public class AbsenceRequestDTO {
     private Status status;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private String resolvedBy; // Username of the manager who resolved the request
 
-    public AbsenceRequestDTO(Long id, String username, LocalDate startDate, LocalDate endDate, int daysRequested, Status status, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public AbsenceRequestDTO(Long id, String username, LocalDate startDate, LocalDate endDate, int daysRequested, Status status, LocalDateTime createdAt, LocalDateTime updatedAt, String resolvedBy) {
         this.id = id;
         this.username = username;
         this.startDate = startDate;
@@ -24,6 +25,7 @@ public class AbsenceRequestDTO {
         this.status = status;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        
     }
 
     // Getters
@@ -35,4 +37,6 @@ public class AbsenceRequestDTO {
     public Status getStatus() { return status; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public String getResolvedBy() {return resolvedBy;}
+
 }

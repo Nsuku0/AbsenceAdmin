@@ -1,9 +1,12 @@
 package com.impact.absenceadmin.service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
@@ -37,7 +40,8 @@ public class AbsenceRequestService {
                 a.getDaysRequested(),
                 a.getStatus(),
                 a.getCreatedAt(),
-                a.getUpdatedAt()
+                a.getUpdatedAt(),
+                a.getResolvedBy() != null ? a.getResolvedBy().getUsername() : null
             ))
             .toList();
     }
@@ -53,7 +57,24 @@ public class AbsenceRequestService {
                 a.getDaysRequested(),
                 a.getStatus(),
                 a.getCreatedAt(),
-                a.getUpdatedAt()
+                a.getUpdatedAt(),
+                a.getResolvedBy() != null ? a.getResolvedBy().getUsername() : null
+            ))
+            .toList();
+    }
+
+    public List<AbsenceRequestDTO> getRequestsByUserAndStatus(User user, AbsenceRequest.Status status) {
+        return absenceRequestRepository.findByUserAndStatus(user, status).stream()
+            .map(a -> new AbsenceRequestDTO(
+                a.getId(),
+                a.getUser().getUsername(),
+                a.getStartDate(),
+                a.getEndDate(),
+                a.getDaysRequested(),
+                a.getStatus(),
+                a.getCreatedAt(),
+                a.getUpdatedAt(),
+                a.getResolvedBy() != null ? a.getResolvedBy().getUsername() : null
             ))
             .toList();
     }
@@ -109,17 +130,69 @@ public class AbsenceRequestService {
         return absenceRequestRepository.save(request);
     }
 
-    public AbsenceRequest updateRequestStatus(Long requestId, AbsenceRequest.Status status) {
+    public AbsenceRequest updateRequestStatus(Long requestId, AbsenceRequest.Status status, User manager) {
         Optional<AbsenceRequest> optionalRequest = absenceRequestRepository.findById(requestId);
         if (optionalRequest.isPresent()) {
             AbsenceRequest request = optionalRequest.get();
             request.setStatus(status);
+            request.setResolvedBy(manager);
+    request.setUpdatedAt(LocalDateTime.now());
             return absenceRequestRepository.save(request);
         }
         throw new IllegalArgumentException("AbsenceRequest with id " + requestId + " not found");
     }
 
-    public void deleteRequest(Long requestId) {
-        absenceRequestRepository.deleteById(requestId);
+   public List<List<AbsenceRequestDTO>> getOverlappingRequestsAcrossUsers() {
+        List<AbsenceRequest> requests = absenceRequestRepository.findActiveRequestsOrderedByStartDate();
+
+        List<List<AbsenceRequest>> overlappingGroups = new ArrayList<>();
+
+        for (AbsenceRequest request : requests) {
+            boolean addedToGroup = false;
+
+            for (List<AbsenceRequest> group : overlappingGroups) {
+                if (group.stream().anyMatch(r -> datesOverlap(r.getStartDate(), r.getEndDate(), request.getStartDate(), request.getEndDate()))) {
+                    group.add(request);
+                    addedToGroup = true;
+                    break;
+                }
+            }
+
+            if (!addedToGroup) {
+                List<AbsenceRequest> newGroup = new ArrayList<>();
+                newGroup.add(request);
+                overlappingGroups.add(newGroup);
+            }
+        }
+
+        // Filter out groups with only 1 request (no overlap)
+        overlappingGroups = overlappingGroups.stream()
+            .filter(group -> group.size() > 1)
+            .collect(Collectors.toList());
+
+        // Map to DTO
+        return overlappingGroups.stream()
+            .map(group -> group.stream()
+                .map(a -> new AbsenceRequestDTO(
+                    a.getId(),
+                    a.getUser().getUsername(),
+                    a.getStartDate(),
+                    a.getEndDate(),
+                    a.getDaysRequested(),
+                    a.getStatus(),
+                    a.getCreatedAt(),
+                    a.getUpdatedAt(),
+                    a.getResolvedBy() != null ? a.getResolvedBy().getUsername() : null
+                ))
+                .toList())
+            .toList();
     }
+
+    private boolean datesOverlap(LocalDate start1, LocalDate end1, LocalDate start2, LocalDate end2) {
+        return !start1.isAfter(end2) && !end1.isBefore(start2);
+    }
+
+
+
+    
 }
