@@ -164,6 +164,9 @@ public class AbsenceRequestService {
             request.setResolvedBy(manager);
             request.setUpdatedAt(LocalDateTime.now());
 
+            // Update leave balance after approval/rejection
+            absenceBalanceService.updateRemainingDays(request.getUser(), request.getDaysRequested(), request.getStatus());
+
             return absenceRequestRepository.save(request);
         }
         throw new IllegalArgumentException("AbsenceRequest with id " + requestId + " not found");

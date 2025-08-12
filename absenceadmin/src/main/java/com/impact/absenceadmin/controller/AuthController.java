@@ -1,7 +1,10 @@
 package com.impact.absenceadmin.controller;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -9,10 +12,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.impact.absenceadmin.model.User;
 import com.impact.absenceadmin.repository.UserRepository;
+import com.impact.absenceadmin.security.CustomUserDetails;
 import com.impact.absenceadmin.service.AbsenceBalanceService;
 
 import lombok.Data;
-
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -54,6 +59,27 @@ public class AuthController {
 
         return ResponseEntity.ok("User registered successfully");
     }
+
+    @GetMapping("/user")
+    public ResponseEntity<?> getCurrentUser(@AuthenticationPrincipal CustomUserDetails userDetails) {
+        if (userDetails == null) {
+            return ResponseEntity.status(401).body("Not authenticated");
+        }
+        return ResponseEntity.ok(
+            java.util.Map.of(
+                "username", userDetails.getUsername(),
+                "role", userDetails.getUser().getRole().name()
+            )
+        );
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(HttpServletRequest request, HttpServletResponse response) {
+        request.getSession().invalidate(); // Clears session
+        SecurityContextHolder.clearContext(); // Clears authentication
+        return ResponseEntity.ok().build();
+    }
+
 
 }
 

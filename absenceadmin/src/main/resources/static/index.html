@@ -1,42 +1,176 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <title>Register</title>
+  <meta charset="UTF-8" />
+  <title>AbsenceAdmin - Register</title>
+  <style>
+    /* Reset some defaults */
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #4a90e2, #357ABD);
+      color: #070101;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+      color: #fff;
+    }
+
+    header h1 {
+      font-size: 3rem;
+      margin: 0;
+      letter-spacing: 2px;
+    }
+
+    header p {
+      font-size: 1.2rem;
+      font-weight: 300;
+      margin-top: 8px;
+      opacity: 0.8;
+    }
+
+    form {
+      background: white;
+      padding: 30px 40px;
+      border-radius: 10px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      width: 320px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    select {
+      width: 100%;
+      padding: 12px 15px;
+      margin: 10px 0 20px 0;
+      border: 1.5px solid #ddd;
+      border-radius: 6px;
+      font-size: 1rem;
+      transition: border-color 0.3s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus,
+    select:focus {
+      border-color: #357ABD;
+      outline: none;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      background-color: #357ABD;
+      color: white;
+      border: none;
+      padding: 14px 0;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    button[type="submit"]:hover {
+      background-color: #285d8f;
+    }
+
+    #message {
+      margin-top: 15px;
+      font-weight: 900;
+      min-height: 1.5em;
+      color: #b1110b; /* default error color */
+      text-align: center;
+    }
+
+    #message.success {
+      color: #2d342f;
+    }
+
+    .link-btn {
+      margin-top: 20px;
+      background: none;
+      border: none;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+      font-size: 1rem;
+      transition: color 0.3s ease;
+    }
+
+    .link-btn:hover {
+      color: #cce5ff;
+    }
+  </style>
 </head>
 <body>
-<h2>Register</h2>
-<form id="registerForm">
-    <input type="text" id="username" placeholder="Username" required /><br />
-    <input type="password" id="password" placeholder="Password" required /><br />
-    <select id="role" required>
-        <option value="">Select role</option>
-        <option value="EMPLOYEE">Employee</option>
-        <option value="MANAGER">Manager</option>
-    </select><br />
+  <header>
+    <h1>AbsenceAdmin</h1>
+    <p>Your vacation management made simple and stress-free</p>
+  </header>
+
+  <form id="registerForm" aria-label="User registration form">
+    <input type="text" id="username" placeholder="Username" required aria-required="true" aria-label="Username" />
+    <input type="password" id="password" placeholder="Password" required aria-required="true" aria-label="Password" />
+    <select id="role" required aria-required="true" aria-label="User role">
+      <option value="" disabled selected>Select role</option>
+      <option value="EMPLOYEE">Employee</option>
+      <option value="MANAGER">Manager</option>
+    </select>
     <button type="submit">Register</button>
-</form>
+  </form>
 
-<div id="message"></div>
-<button onclick="window.location.href='login.html'">Go to Login</button>
+  <div id="message" role="alert" aria-live="assertive"></div>
 
-<script>
-document.getElementById('registerForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
+  <button class="link-btn" onclick="window.location.href='home.html'">Already have an account? Log in</button>
 
-    const username = document.getElementById('username').value.trim();
-    const password = document.getElementById('password').value.trim();
-    const role = document.getElementById('role').value;
+  <script>
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
 
-    const response = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ username, password, role })
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const role = document.getElementById('role').value;
+
+      // Clear previous messages
+      const messageDiv = document.getElementById('message');
+      messageDiv.textContent = '';
+      messageDiv.classList.remove('success');
+
+      try {
+        const response = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ username, password, role })
+        });
+
+        const msg = await response.text();
+
+        if (response.ok) {
+          messageDiv.textContent = "Registration successful! Redirecting...";
+          messageDiv.classList.add('success');
+
+          // Redirect to home after 1.5 seconds
+          setTimeout(() => {
+            window.location.href = 'home.html';
+          }, 1500);
+        } else {
+          messageDiv.textContent = msg || 'Registration failed. Please try again.';
+        }
+      } catch (err) {
+        messageDiv.textContent = 'Network error. Please try again later.';
+      }
     });
-
-    const msg = await response.text();
-    document.getElementById('message').innerText = msg;
-});
-</script>
+  </script>
 </body>
 </html>

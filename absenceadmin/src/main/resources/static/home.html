@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AbsenceAdmin - Home</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #4a90e2, #357ABD);
+      color: #333;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    nav {
+      background-color: rgba(53, 122, 189, 0.9);
+      padding: 10px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    nav .app-name {
+      font-weight: 700;
+      font-size: 1.8rem;
+      letter-spacing: 1.5px;
+      cursor: default;
+    }
+
+    nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      gap: 25px;
+    }
+
+    nav ul li {
+      cursor: pointer;
+      font-weight: 600;
+      transition: color 0.3s ease;
+    }
+
+    nav ul li:hover {
+      color: #cce5ff;
+    }
+
+    .welcome {
+      margin: 30px auto 10px auto;
+      font-size: 1.6rem;
+      color: white;
+      max-width: 960px;
+      text-align: center;
+      font-weight: 500;
+      text-shadow: 0 0 5px rgba(0,0,0,0.3);
+    }
+
+    main {
+      flex-grow: 1;
+      max-width: 960px;
+      margin: 0 auto 40px auto;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 10px;
+      padding: 25px 30px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    /* Leave request form */
+    .leave-form {
+      margin-top: 30px;
+    }
+
+    .leave-form h3 {
+      margin-bottom: 15px;
+      color: #357ABD;
+    }
+
+    .leave-form label {
+      font-weight: 600;
+      display: block;
+      margin-top: 15px;
+    }
+
+    .leave-form input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      font-size: 1rem;
+    }
+
+    .leave-form button {
+      margin-top: 20px;
+      padding: 12px 20px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: white;
+      background-color: #357ABD;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .leave-form button:hover {
+      background-color: #285a91;
+    }
+
+    .message {
+      margin-top: 15px;
+      padding: 10px;
+      border-radius: 5px;
+      font-weight: 500;
+    }
+
+    .message.success {
+      background-color: #d4edda;
+      color: #155724;
+    }
+
+    .message.error {
+      background-color: #f8d7da;
+      color: #721c24;
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="app-name">AbsenceAdmin</div>
+    <ul>
+      <li onclick="navigateTo('home.html')">Home</li>
+      <li onclick="navigateTo('my-requests.html')">My Requests</li>
+      <li onclick="logout()">Logout</li>
+    </ul>
+  </nav>
+
+  <div class="welcome" id="welcomeMessage">Welcome!</div>
+
+  <main>
+    <h2>Your Available Leave Days</h2>
+    <p id="leaveDays">Loading...</p>
+
+    <div class="leave-form">
+      <h3>Request Leave</h3>
+      <label for="startDate">Start Date</label>
+      <input type="date" id="startDate" required>
+
+      <label for="endDate">End Date</label>
+      <input type="date" id="endDate" required>
+
+      <button onclick="submitLeaveRequest()">Submit Request</button>
+      <div id="requestMessage" class="message" style="display:none;"></div>
+    </div>
+  </main>
+
+  <script>
+    function navigateTo(page) {3
+      window.location.href = page;
+    }
+
+    async function logout() {
+    try {
+      
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+        credentials: 'include' // Ensures cookies are sent
+      });
+    } catch (e) {
+      console.error('Logout failed', e);
+    }
+    localStorage.clear();
+    sessionStorage.clear()
+    window.location.href = 'index.html';
+  }
+
+    async function fetchUserInfo() {
+      try {
+        const response = await fetch('/api/auth/user');
+        if (!response.ok) throw new Error('Failed to fetch user info');
+        const user = await response.json();
+        document.getElementById('welcomeMessage').textContent = `Welcome, ${user.username}!`;
+        fetchLeaveDays();
+      } catch {
+        document.getElementById('welcomeMessage').textContent = 'Welcome!';
+        document.getElementById('leaveDays').textContent = 'Could not load leave days.';
+      }
+    }
+
+    async function fetchLeaveDays() {
+      try {
+        const response = await fetch('/api/absence-balance/');
+        if (!response.ok) throw new Error('Failed to fetch leave days');
+        const balance = await response.json();
+        document.getElementById('leaveDays').textContent = `${balance.remainingDays} days remaining`;
+      } catch {
+        document.getElementById('leaveDays').textContent = 'Could not load leave days.';
+      }
+    }
+
+    async function submitLeaveRequest() {
+      const startDate = document.getElementById('startDate').value;
+      const endDate = document.getElementById('endDate').value;
+      const messageDiv = document.getElementById('requestMessage');
+
+      // Validation
+      if (!startDate || !endDate) {
+        showMessage('Both dates are required.', 'error');
+        return;
+      }
+      if (new Date(endDate) < new Date(startDate)) {
+        showMessage('End date cannot be earlier than start date.', 'error');
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/absence/request', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ startDate, endDate })
+        });
+
+        if (!response.ok) throw new Error(await response.text());
+        showMessage('Leave request submitted successfully!', 'success');
+        document.getElementById('startDate').value = '';
+        document.getElementById('endDate').value = '';
+        fetchLeaveDays();
+      } catch (error) {
+        showMessage(`Failed to submit request: ${error.message}`, 'error');
+      }
+    }
+
+    function showMessage(msg, type) {
+      const messageDiv = document.getElementById('requestMessage');
+      messageDiv.textContent = msg;
+      messageDiv.className = `message ${type}`;
+      messageDiv.style.display = 'block';
+    }
+
+    window.onload = () => {
+      fetchUserInfo();
+    };
+  </script>
+</body>
+</html>

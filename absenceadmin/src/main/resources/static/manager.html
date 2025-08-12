@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Manager Dashboard - AbsenceAdmin</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #4a90e2, #357ABD);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      color: #333;
+    }
+
+    nav {
+      background-color: rgba(53, 122, 189, 0.9);
+      padding: 10px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    nav .app-name {
+      font-weight: 700;
+      font-size: 1.8rem;
+      letter-spacing: 1.5px;
+      cursor: default;
+    }
+
+    nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      gap: 25px;
+    }
+
+    nav ul li {
+      cursor: pointer;
+      font-weight: 600;
+      transition: color 0.3s ease;
+    }
+
+    nav ul li:hover {
+      color: #cce5ff;
+    }
+
+    header {
+      text-align: center;
+      margin: 30px auto 15px auto;
+      color: white;
+      text-shadow: 0 0 5px rgba(0,0,0,0.3);
+      font-weight: 600;
+      font-size: 2rem;
+    }
+
+    main {
+      flex-grow: 1;
+      max-width: 1200px;
+      margin: 0 auto 40px auto;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 10px;
+      padding: 25px 30px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    .filters {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input[type="text"], select {
+      padding: 8px 10px;
+      font-size: 1rem;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      flex: 1 1 180px;
+      min-width: 150px;
+    }
+
+    button {
+      background-color: #357ABD;
+      border: none;
+      color: white;
+      padding: 10px 18px;
+      font-size: 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      flex: 0 0 auto;
+    }
+
+    button:hover:not(.disabled) {
+      background-color: #2a5d9f;
+    }
+
+    button.disabled, button[disabled] {
+      background-color: #999;
+      cursor: not-allowed;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+      box-shadow: 0 0 10px rgba(0,0,0,0.05);
+    }
+
+    th, td {
+      padding: 12px 15px;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background-color: #357ABD;
+      color: white;
+      user-select: none;
+    }
+
+    tr:hover {
+      background-color: #f0f8ff;
+    }
+
+    .status {
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 12px;
+      display: inline-block;
+      text-align: center;
+      min-width: 80px;
+    }
+
+    .status-PENDING {
+      background-color: #fff3cd;
+      color: #856404;
+    }
+
+    .status-APPROVED {
+      background-color: #d4edda;
+      color: #155724;
+    }
+
+    .status-REJECTED {
+      background-color: #f8d7da;
+      color: #721c24;
+    }
+
+    /* Overlapping group header style */
+    .overlap-group-row {
+      background-color: #e0f7fa;
+      font-weight: 700;
+      color: #00796b;
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="app-name">AbsenceAdmin</div>
+    <ul>
+      
+      <li onclick="logout()">Logout</li>
+    </ul>
+  </nav>
+
+  <header>Manager Dashboard - Vacation Requests</header>
+
+  <main>
+    <div class="filters">
+      <input type="text" id="usernameFilter" placeholder="Filter by username" />
+      <select id="statusFilter">
+        <option value="">All Statuses</option>
+        <option value="PENDING">Pending</option>
+        <option value="APPROVED">Approved</option>
+        <option value="REJECTED">Rejected</option>
+      </select>
+      <button id="applyFiltersBtn" onclick="loadRequests()">Apply Filters</button>
+      <button id="showOverlapBtn" onclick="toggleOverlap()">Show Overlapping Requests</button>
+    </div>
+
+    <table id="requestsTable" aria-label="Absence requests table">
+      <thead>
+        <tr>
+          <th>Username</th>
+          <th>Start Date</th>
+          <th>End Date</th>
+          <th>Days Requested</th>
+          <th>Status</th>
+          <th>Requested On</th>
+          <th>Resolved By</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </main>
+
+  <script>
+    function navigateTo(page) {
+      window.location.href = page;
+    }
+
+    async function logout() {
+      try {
+        await fetch('/api/logout', { method: 'POST', credentials: 'include' });
+      } catch (e) {
+        console.error('Logout failed', e);
+      }
+      window.location.href = 'login.html';
+    }
+
+    let showingOverlap = false;
+
+    async function toggleOverlap() {
+      if (showingOverlap) {
+        // Switch back to normal view
+        showingOverlap = false;
+        document.getElementById('applyFiltersBtn').style.display = 'inline-block';
+        document.getElementById('usernameFilter').style.display = 'inline-block';
+        document.getElementById('statusFilter').style.display = 'inline-block';
+        document.getElementById('showOverlapBtn').textContent = 'Show Overlapping Requests';
+        loadRequests();
+      } else {
+        // Show overlapping requests view
+        showingOverlap = true;
+        document.getElementById('applyFiltersBtn').style.display = 'none';
+        document.getElementById('usernameFilter').style.display = 'none';
+        document.getElementById('statusFilter').style.display = 'none';
+        document.getElementById('showOverlapBtn').textContent = 'Show All Requests';
+
+        try {
+          const res = await fetch('/api/manager/absence/overlapping', { credentials: 'include' });
+          if (!res.ok) throw new Error('Failed to fetch overlapping requests');
+          const groups = await res.json();
+          renderOverlapGroups(groups);
+        } catch (err) {
+          alert('Error loading overlapping requests');
+          console.error(err);
+        }
+      }
+    }
+
+    async function loadRequests() {
+      const username = document.getElementById('usernameFilter').value.trim();
+      const status = document.getElementById('statusFilter').value;
+
+      let url = '/api/manager/absence';
+      if (status) {
+        url = `/api/manager/absence/status/${status}`;
+      }
+
+      try {
+        const res = await fetch(url, { credentials: 'include' });
+        if (!res.ok) throw new Error('Failed to fetch requests');
+        let requests = await res.json();
+
+        // Client-side username filter
+        if (username) {
+          requests = requests.filter(r => r.username.toLowerCase().includes(username.toLowerCase()));
+        }
+        renderTable(requests);
+      } catch (err) {
+        alert('Error loading requests');
+        console.error(err);
+      }
+    }
+
+    function renderTable(requests) {
+      const tbody = document.querySelector('#requestsTable tbody');
+      tbody.innerHTML = '';
+
+      if (requests.length === 0) {
+        const noDataRow = document.createElement('tr');
+        noDataRow.innerHTML = `<td colspan="8" style="text-align:center; font-style: italic; color: #666;">No vacation requests found.</td>`;
+        tbody.appendChild(noDataRow);
+        return;
+      }
+
+      requests.forEach(r => {
+        const actionButtons = r.status === 'PENDING'
+          ? `
+            <button class="approve" onclick="updateStatus(${r.id}, 'APPROVED')">Approve</button>
+            <button class="reject" onclick="updateStatus(${r.id}, 'REJECTED')">Reject</button>
+          `
+          : '';
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${r.username}</td>
+          <td>${formatDate(r.startDate)}</td>
+          <td>${formatDate(r.endDate)}</td>
+          <td>${r.daysRequested}</td>
+          <td><span class="status status-${r.status}">${r.status}</span></td>
+          <td>${formatDate(r.createdAt, true)}</td>
+          <td>${r.resolvedBy || ''}</td>
+          <td>${actionButtons}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderOverlapGroups(groups) {
+      const tbody = document.querySelector('#requestsTable tbody');
+      tbody.innerHTML = '';
+
+      if (!groups.length) {
+        const noDataRow = document.createElement('tr');
+        noDataRow.innerHTML = `<td colspan="8" style="text-align:center; font-style: italic; color: #666;">No overlapping requests found.</td>`;
+        tbody.appendChild(noDataRow);
+        return;
+      }
+
+      groups.forEach((group, idx) => {
+        // Group header row
+        const groupRow = document.createElement('tr');
+        groupRow.classList.add('overlap-group-row');
+        groupRow.innerHTML = `<td colspan="8">Overlapping Group ${idx + 1}</td>`;
+        tbody.appendChild(groupRow);
+
+        // Requests in this group
+        group.forEach(r => {
+          const actionButtons = r.status === 'PENDING'
+            ? `
+              <button class="approve" onclick="updateStatus(${r.id}, 'APPROVED')">Approve</button>
+              <button class="reject" onclick="updateStatus(${r.id}, 'REJECTED')">Reject</button>
+            `
+            : '';
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${r.username}</td>
+            <td>${formatDate(r.startDate)}</td>
+            <td>${formatDate(r.endDate)}</td>
+            <td>${r.daysRequested}</td>
+            <td><span class="status status-${r.status}">${r.status}</span></td>
+            <td>${formatDate(r.createdAt, true)}</td>
+            <td>${r.resolvedBy || ''}</td>
+            <td>${actionButtons}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        // Spacer row for clarity
+        const spacerRow = document.createElement('tr');
+        spacerRow.innerHTML = `<td colspan="8">&nbsp;</td>`;
+        tbody.appendChild(spacerRow);
+      });
+    }
+
+    async function updateStatus(id, status) {
+      if (!confirm(`Are you sure you want to ${status.toLowerCase()} this request?`)) return;
+
+      try {
+        const res = await fetch(`/api/manager/absence/${id}/status?status=${status}`, {
+          method: 'PATCH',
+          credentials: 'include',
+        });
+
+        if (!res.ok) {
+          const msg = await res.text();
+          alert(`Error: ${msg}`);
+          return;
+        }
+
+        // Refresh current view depending on mode
+        if (showingOverlap) {
+          toggleOverlap(); // Refresh overlap view
+          toggleOverlap(); // Re-enable overlap mode without filters
+        } else {
+          loadRequests();
+        }
+      } catch (err) {
+        alert('Error updating status');
+        console.error(err);
+      }
+    }
+
+    // Date formatting helper
+    function formatDate(dateString, includeTime = false) {
+      if (!dateString) return '-';
+      const date = new Date(dateString);
+      return includeTime
+        ? date.toLocaleString()
+        : date.toLocaleDateString();
+    }
+
+    // Load normal requests on page load
+    document.addEventListener('DOMContentLoaded', loadRequests);
+  </script>
+</body>
+</html>

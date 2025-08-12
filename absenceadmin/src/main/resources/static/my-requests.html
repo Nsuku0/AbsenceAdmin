@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AbsenceAdmin - My Requests</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #4a90e2, #357ABD);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    nav {
+      background-color: rgba(53, 122, 189, 0.9);
+      padding: 10px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    nav .app-name {
+      font-weight: 700;
+      font-size: 1.8rem;
+      letter-spacing: 1.5px;
+    }
+
+    nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      gap: 25px;
+    }
+
+    nav ul li {
+      cursor: pointer;
+      font-weight: 600;
+      transition: color 0.3s ease;
+    }
+
+    nav ul li:hover {
+      color: #cce5ff;
+    }
+
+    h2 {
+      text-align: center;
+      color: white;
+      margin: 25px 0 15px 0;
+      text-shadow: 0 0 5px rgba(0,0,0,0.3);
+    }
+
+    main {
+      flex-grow: 1;
+      max-width: 960px;
+      margin: 0 auto 40px auto;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 10px;
+      padding: 25px 30px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    .filter-section {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      margin-bottom: 15px;
+      gap: 10px;
+    }
+
+    .filter-section label {
+      font-weight: 600;
+    }
+
+    .filter-section select {
+      padding: 6px 10px;
+      font-size: 1rem;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th, td {
+      padding: 12px 15px;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+    }
+
+    th {
+      background-color: #4a90e2;
+      color: white;
+    }
+
+    tr:hover {
+      background-color: #f5f5f5;
+    }
+
+    .status {
+      font-weight: bold;
+      padding: 5px 10px;
+      border-radius: 6px;
+      text-align: center;
+      display: inline-block;
+    }
+
+    .status-approved {
+      background-color: #d4edda;
+      color: #155724;
+    }
+
+    .status-pending {
+      background-color: #fff3cd;
+      color: #856404;
+    }
+
+    .status-rejected {
+      background-color: #f8d7da;
+      color: #721c24;
+    }
+
+    #noRequests {
+      text-align: center;
+      color: #666;
+      margin-top: 20px;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="app-name">AbsenceAdmin</div>
+    <ul>
+      <li onclick="navigateTo('home.html')">Home</li>
+      <li onclick="navigateTo('my-requests.html')">My Requests</li>
+      <li onclick="logout()">Logout</li>
+    </ul>
+  </nav>
+
+  <h2>My Vacation Requests</h2>
+
+  <main>
+    <div class="filter-section">
+      <label for="statusFilter">Filter by Status:</label>
+      <select id="statusFilter" onchange="filterRequests()">
+        <option value="ALL">All</option>
+        <option value="PENDING">Pending</option>
+        <option value="APPROVED">Approved</option>
+        <option value="REJECTED">Rejected</option>
+      </select>
+    </div>
+
+    <table id="requestsTable">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Start Date</th>
+          <th>End Date</th>
+          <th>Vacation length</th>
+          <th>Resolved By</th>
+          <th>Created At</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="requestsBody">
+      </tbody>
+    </table>
+    <div id="noRequests" style="display:none;">No vacation requests found.</div>
+  </main>
+
+  <script>
+    function navigateTo(page) {
+      window.location.href = page;
+    }
+
+    async function logout() {
+    try {
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+        credentials: 'include' // Ensures cookies are sent
+      });
+    } catch (e) {
+      console.error('Logout failed', e);
+    }
+    localStorage.clear();
+    sessionStorage.clear()
+    window.location.href = 'index.html';
+  }
+
+    async function fetchRequests(endpoint = '/api/absence/my-requests') {
+      try {
+        const response = await fetch(endpoint);
+        if (!response.ok) throw new Error('Failed to fetch requests');
+
+        const requests = await response.json();
+        const tbody = document.getElementById('requestsBody');
+        tbody.innerHTML = ''; // Clear old rows
+
+        if (requests.length === 0) {
+          document.getElementById('noRequests').style.display = 'block';
+          return;
+        }
+
+        document.getElementById('noRequests').style.display = 'none';
+
+        requests.forEach(req => {
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>${req.id}</td>
+            <td>${formatDate(req.startDate)}</td>
+            <td>${formatDate(req.endDate)}</td>
+            <td>${req.daysRequested}</td>
+            <td>${req.resolvedBy || '-'}</td>
+            <td>${formatDate(req.createdAt, true)}</td>
+            <td>${getStatusBadge(req.status)}</td>
+          `;
+          tbody.appendChild(row);
+        });
+      } catch (error) {
+        document.getElementById('noRequests').textContent = 'Error loading requests.';
+        document.getElementById('noRequests').style.display = 'block';
+      }
+    }
+
+    function filterRequests() {
+      const status = document.getElementById('statusFilter').value;
+      if (status === 'ALL') {
+        fetchRequests();
+      } else {
+        fetchRequests(`/api/absence/my-requests/status/${status}`);
+      }
+    }
+
+    function getStatusBadge(status) {
+      if (!status) return '-';
+      const normalized = status.toUpperCase();
+      if (normalized === 'APPROVED') return `<span class="status status-approved">${status}</span>`;
+      if (normalized === 'PENDING') return `<span class="status status-pending">${status}</span>`;
+      if (normalized === 'REJECTED') return `<span class="status status-rejected">${status}</span>`;
+      return status;
+    }
+
+    function formatDate(dateString, includeTime = false) {
+      if (!dateString) return '-';
+      const date = new Date(dateString);
+      return includeTime 
+        ? date.toLocaleString()
+        : date.toLocaleDateString();
+    }
+
+    window.onload = () => {
+      fetchRequests();
+    };
+  </script>
+
+</body>
+</html>
