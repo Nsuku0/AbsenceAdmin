@@ -6,6 +6,15 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToOne;
 
+/*
+ * Model class representing an absence balance for a user.
+ * Contains fields for user, balance year, and remaining days.
+ * This class is used to track the leave balance of users in the application.
+ * It includes methods to get and set the balance year, remaining days, and user associated with the balance.
+ * The total number of leave days is defined as a constant.
+ * This class is typically used in conjunction with the AbsenceBalanceService to manage leave balances.
+ */
+
 @Entity
 public class AbsenceBalance {
 

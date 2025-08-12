@@ -16,6 +16,10 @@ import lombok.Data;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
+/*
+ * Controller for handling authentication-related requests.
+ * Provides endpoints for user registration.
+ */
 
 @RestController
 @RequestMapping("/api/auth")

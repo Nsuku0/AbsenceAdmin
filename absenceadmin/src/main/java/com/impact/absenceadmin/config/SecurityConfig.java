@@ -14,6 +14,14 @@ import static org.springframework.security.config.Customizer.withDefaults;
 
 import com.impact.absenceadmin.security.CustomUserDetailsService;
 
+/*
+ * Configuration class for security settings.
+ * Defines security filter chain and authentication manager.
+ * This class is responsible for configuring Spring Security in the application.
+ * It sets up the security filter chain to handle HTTP requests and defines the authentication manager for user authentication.
+ * The filter chain specifies which endpoints are secured and which roles are required to access them.
+ */
+
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
@@ -34,7 +42,7 @@ public class SecurityConfig {
                     .requestMatchers("/", "/index.html", "/h2-console", "/js/**").permitAll()
                     .requestMatchers("/api/absence/**").hasRole("EMPLOYEE")
                     .requestMatchers("/api/manager/absence/**").hasRole("MANAGER")
-                    .anyRequest().permitAll()
+                    .anyRequest().authenticated()
                 )
 
                 .httpBasic(withDefaults());

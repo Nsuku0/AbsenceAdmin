@@ -9,6 +9,13 @@ import com.impact.absenceadmin.model.AbsenceRequest;
 import com.impact.absenceadmin.model.User;
 import com.impact.absenceadmin.repository.AbsenceBalanceRepository;
 
+/*
+ * AbsenceBalanceService provides methods to manage absence balances for users.
+ * It includes functionality to initialize leave balances, update remaining days based on absence requests, and retrieve the current leave balance for a user.
+ * This service is typically used in conjunction with the AbsenceRequestService to handle leave requests and manage leave balances accordingly.
+ * The service ensures that leave balances are correctly updated based on the status of absence requests (e.g., pending, approved, rejected).
+ * It also handles the initialization of leave balances for new users and resets the balance at the start of a new year.
+ */
 @Service
 public class AbsenceBalanceService {
 

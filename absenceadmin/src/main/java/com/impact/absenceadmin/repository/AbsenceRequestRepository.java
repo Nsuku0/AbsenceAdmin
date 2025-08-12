@@ -10,6 +10,14 @@ import java.time.LocalDate;
 import java.util.List;
 import com.impact.absenceadmin.model.User;
 
+/*
+ * Repository interface for managing AbsenceRequest entities.
+ * Provides methods to find absence requests by user, status, and overlapping requests.
+ * This interface extends JpaRepository to provide CRUD operations for AbsenceRequest entities.
+ * It includes custom query methods to find requests by user, status, and to check for overlapping requests.
+ * It is typically used in conjunction with the AbsenceRequestService to perform operations related to absence requests.
+ * The methods defined in this interface allow for efficient retrieval of absence requests based on various criteria.
+ */
 public interface AbsenceRequestRepository extends JpaRepository<AbsenceRequest, Long> {
     
     // Find all absence requests by a specific user

@@ -18,6 +18,23 @@ import com.impact.absenceadmin.model.User;
 import com.impact.absenceadmin.repository.UserRepository;
 import com.impact.absenceadmin.service.AbsenceRequestService;
 
+/*
+ * Controller for handling absence request related operations.
+ * Provides endpoints to retrieve absence requests for employees, update request statuses, and manage absence requests.
+ * This controller is secured and requires authentication.  
+ * Example usage:
+ * GET /api/manager/absence 
+ * Returns all absence requests for employees.
+ * This controller is part of the absence management system and is used to manage absence requests by managers.
+ * It is typically used in conjunction with the AbsenceRequestService to perform operations related to absence requests.
+ * The controller is annotated with @RestController and @RequestMapping to define the base path for
+ * the endpoints.
+ * The getAll method retrieves all absence requests for employees and returns them in the response.
+ * It uses the AbsenceRequestService to fetch the requests and the UserRepository to find users by ID.
+ * The controller is designed to be used in a Spring Boot application and leverages Spring Security for authentication.
+ * It is a part of the absence management module of the application.
+ */
+
 @RestController
 @RequestMapping("/api/manager/absence")
 public class ManagerAbsenceController {

@@ -17,6 +17,13 @@ import com.impact.absenceadmin.model.User;
 import com.impact.absenceadmin.repository.AbsenceRequestRepository;
 import com.impact.absenceadmin.repository.AbsenceBalanceRepository;
 
+/*
+ * AbsenceRequestService provides methods to manage absence requests for users.
+ * It includes functionality to create, update, and retrieve absence requests, as well as to check for overlapping requests.
+ * This service is typically used in conjunction with the AbsenceBalanceService to handle leave requests and manage leave balances accordingly.
+ * The service ensures that absence requests are correctly processed based on the user's leave balance and the status of the request (e.g., pending, approved, rejected).
+ * It also handles the retrieval of absence requests for users and managers, and provides methods to find requests by status or user.
+ */
 @Service
 public class AbsenceRequestService {
 

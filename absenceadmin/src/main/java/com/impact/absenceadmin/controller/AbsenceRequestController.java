@@ -16,6 +16,18 @@ import jakarta.validation.Valid;
 
 import org.springframework.security.core.Authentication;
 
+/*
+ * Controller for handling absence request related operations.
+ * Provides endpoints to create, retrieve, and manage absence requests.
+ * This controller is secured and requires authentication.
+ * Example usage:
+ * GET /api/absence/my-requests
+ * Returns the absence requests for the authenticated user.
+ * This controller is part of the absence management system and is used to manage user absence requests.
+ * It is typically used in conjunction with the AbsenceRequestService to perform operations related to absence requests.
+ * The controller is annotated with @RestController and @RequestMapping to define the base path for the endpoints.
+ */
+
 @RestController
 @RequestMapping("/api/absence")
 public class AbsenceRequestController {

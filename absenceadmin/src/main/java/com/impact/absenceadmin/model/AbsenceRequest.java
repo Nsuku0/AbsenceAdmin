@@ -4,6 +4,15 @@ import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+/*
+ * Model class representing an absence request.
+ * Contains fields for user, start date, end date, days requested, status, and timestamps
+ * This class is used to track absence requests made by users in the application.
+ * It includes methods to get and set the request details, status, and timestamps.
+ * The status of the request can be PENDING, APPROVED, or REJECTED.
+ * The class also includes a resolvedBy field to track the manager who approved or rejected the request
+ */
+
 @Entity
 @Table(name = "absence_requests")
 public class AbsenceRequest {

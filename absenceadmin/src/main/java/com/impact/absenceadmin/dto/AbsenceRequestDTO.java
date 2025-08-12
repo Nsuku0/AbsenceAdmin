@@ -8,6 +8,13 @@ import com.impact.absenceadmin.model.AbsenceRequest.Status;
 import io.micrometer.common.lang.NonNull;
 import jakarta.validation.constraints.NotNull;
 
+/*
+ * Data Transfer Object for Absence Request.
+ * Used to transfer absence request data between layers.
+ * Contains fields for request details, status, and timestamps.
+ * This DTO is used in the AbsenceRequestController to return absence request information.
+ */
+
 public class AbsenceRequestDTO {
     private Long id;
     private String username;
