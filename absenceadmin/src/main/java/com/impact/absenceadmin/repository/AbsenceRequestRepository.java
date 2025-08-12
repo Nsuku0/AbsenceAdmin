@@ -21,12 +21,13 @@ public interface AbsenceRequestRepository extends JpaRepository<AbsenceRequest, 
     // Find all absence requests by status
     List<AbsenceRequest> findByStatus(AbsenceRequest.Status status);
 
+    // Find overlapping absence requests for a user within a date range
     @Query("""
         SELECT a FROM AbsenceRequest a
         WHERE a.user = :user
           AND a.status <> 'REJECTED'
           AND (a.startDate <= :endDate AND a.endDate >= :startDate)
-    """)
+        """)
     List<AbsenceRequest> findOverlappingRequests(
         @Param("user") User user,
         @Param("startDate") LocalDate startDate,

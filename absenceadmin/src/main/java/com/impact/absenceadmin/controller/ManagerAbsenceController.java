@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -32,7 +32,7 @@ public class ManagerAbsenceController {
         this.userRepository = userRepository;
     }
 
-    // Get all absence requests
+    // Get all absence requests for employees
     @GetMapping
     public List<AbsenceRequestDTO> getAll() {
         return absenceRequestService.getAllRequests();
@@ -60,9 +60,24 @@ public class ManagerAbsenceController {
 
     // Update request status (e.g., approve/reject)
     @PatchMapping("/{id}/status")
-    public ResponseEntity<?> updateStatus(@PathVariable Long id, @RequestParam AbsenceRequest.Status status, @AuthenticationPrincipal User manager) {
+    public ResponseEntity<?> updateStatus(@PathVariable Long id, @RequestParam AbsenceRequest.Status status,
+                                          Authentication authentication) {
         try {
-            
+            com.impact.absenceadmin.security.CustomUserDetails customUser =
+            (com.impact.absenceadmin.security.CustomUserDetails) authentication.getPrincipal();
+
+            User manager = customUser.getUser();
+
+            // Fetch the request first to check its current status
+            Optional<AbsenceRequest> optionalRequest = absenceRequestService.getRequestById(id);
+            if (optionalRequest.isEmpty()) {
+                return ResponseEntity.notFound().build();
+            }
+            AbsenceRequest request = optionalRequest.get();
+            if (request.getStatus() == AbsenceRequest.Status.APPROVED || request.getStatus() == AbsenceRequest.Status.REJECTED) {
+                return ResponseEntity.badRequest().body("A request has already been actioned.");
+            }
+
             AbsenceRequest updatedRequest = absenceRequestService.updateRequestStatus(id, status, manager);
 
             // Map to DTO before returning

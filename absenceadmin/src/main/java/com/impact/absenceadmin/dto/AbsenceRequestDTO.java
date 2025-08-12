@@ -5,18 +5,26 @@ import java.time.LocalDateTime;
 
 import com.impact.absenceadmin.model.AbsenceRequest.Status;
 
+import io.micrometer.common.lang.NonNull;
+import jakarta.validation.constraints.NotNull;
+
 public class AbsenceRequestDTO {
     private Long id;
     private String username;
+
+    @NonNull
     private LocalDate startDate;
+    @NotNull
     private LocalDate endDate;
+    @NotNull
     private int daysRequested;
     private Status status;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
-    private String resolvedBy; // Username of the manager who resolved the request
+    private String resolvedBy; 
 
-    public AbsenceRequestDTO(Long id, String username, LocalDate startDate, LocalDate endDate, int daysRequested, Status status, LocalDateTime createdAt, LocalDateTime updatedAt, String resolvedBy) {
+    public AbsenceRequestDTO(Long id, String username, LocalDate startDate, LocalDate endDate,
+         int daysRequested, Status status, LocalDateTime createdAt, LocalDateTime updatedAt, String resolvedBy) {
         this.id = id;
         this.username = username;
         this.startDate = startDate;
@@ -25,6 +33,7 @@ public class AbsenceRequestDTO {
         this.status = status;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.resolvedBy = resolvedBy;
         
     }
 

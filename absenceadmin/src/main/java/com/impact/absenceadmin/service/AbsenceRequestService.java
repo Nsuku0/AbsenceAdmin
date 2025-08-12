@@ -85,6 +85,25 @@ public class AbsenceRequestService {
         return absenceRequestRepository.findByUser(user);
     }
 
+    public List<AbsenceRequestDTO> getRequestDTOsByUser(User user) {
+        List<AbsenceRequest> requests = getRequestsByUser(user);
+        return requests.stream()
+            .map(a -> new AbsenceRequestDTO(
+                a.getId(),
+                a.getUser().getUsername(),
+                a.getStartDate(),
+                a.getEndDate(),
+                a.getDaysRequested(),
+                a.getStatus(),
+                a.getCreatedAt(),
+                a.getUpdatedAt(),
+                a.getResolvedBy() != null ? a.getResolvedBy().getUsername() : null
+            ))
+            .toList();
+    }
+
+    
+
     public Optional<AbsenceRequest> getRequestById(Long id) {
         return absenceRequestRepository.findById(id);
     }
@@ -136,7 +155,8 @@ public class AbsenceRequestService {
             AbsenceRequest request = optionalRequest.get();
             request.setStatus(status);
             request.setResolvedBy(manager);
-    request.setUpdatedAt(LocalDateTime.now());
+            request.setUpdatedAt(LocalDateTime.now());
+
             return absenceRequestRepository.save(request);
         }
         throw new IllegalArgumentException("AbsenceRequest with id " + requestId + " not found");

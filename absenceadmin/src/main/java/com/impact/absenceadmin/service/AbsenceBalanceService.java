@@ -29,6 +29,9 @@ public class AbsenceBalanceService {
 
     // Update remaining days (e.g., after approval or cancellation)
     public AbsenceBalance updateRemainingDays(User user, int days, AbsenceRequest.Status status) {
+        if (status == null) {
+            throw new IllegalArgumentException("Status must not be null");
+        }
         AbsenceBalance balance = absenceBalanceRepository.findByUser(user)
             .orElseThrow(() -> new IllegalArgumentException("Leave balance not found"));
 

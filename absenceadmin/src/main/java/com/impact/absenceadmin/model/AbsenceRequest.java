@@ -31,7 +31,7 @@ public class AbsenceRequest {
     private Status status;
 
     // Manager who approved/rejected the request
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "resolved_by")
     private User resolvedBy;
 
@@ -73,6 +73,10 @@ public class AbsenceRequest {
     // Getters and setters
     public Long getId() {
         return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public User getUser() {

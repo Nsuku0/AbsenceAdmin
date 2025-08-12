@@ -12,6 +12,8 @@ import com.impact.absenceadmin.model.User;
 import com.impact.absenceadmin.repository.UserRepository;
 import com.impact.absenceadmin.service.AbsenceRequestService;
 
+import jakarta.validation.Valid;
+
 import org.springframework.security.core.Authentication;
 
 @RestController
@@ -29,30 +31,11 @@ public class AbsenceRequestController {
     }
 
     @GetMapping("/my-requests")
-    public List<AbsenceRequestDTO> getMyRequests(Authentication auth) {
+    public ResponseEntity<List<AbsenceRequestDTO>> getMyRequests(Authentication auth) {
         String username = auth.getName();
-
-        // Fetch User entity by username
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
-
-        // Fetch absence requests for this user
-        List<AbsenceRequest> requests = absenceRequestService.getRequestsByUser(user);
-
-        // Map to DTOs
-        return requests.stream()
-            .map(a -> new AbsenceRequestDTO(
-                a.getId(),
-                a.getUser().getUsername(),
-                a.getStartDate(),
-                a.getEndDate(),
-                a.getDaysRequested(),
-                a.getStatus(),
-                a.getCreatedAt(),
-                a.getUpdatedAt(),
-                a.getResolvedBy() != null ? a.getResolvedBy().getUsername() : null
-            ))
-            .toList();
+        return userRepository.findByUsername(username)
+            .map(user -> ResponseEntity.ok(absenceRequestService.getRequestDTOsByUser(user)))
+            .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @GetMapping("/my-requests/status/{status}")
@@ -66,12 +49,9 @@ public class AbsenceRequestController {
         return ResponseEntity.ok(requests);
     }
 
-
-
-
     // Create a new absence request
     @PostMapping("/request")
-    public ResponseEntity<?> createRequest(@RequestBody CreateAbsenceRequestDTO requestDTO, Authentication authentication) {
+    public ResponseEntity<?> createRequest(@Valid @RequestBody CreateAbsenceRequestDTO requestDTO, Authentication authentication) {
         try {
 
             // Extract the username from the Authentication object

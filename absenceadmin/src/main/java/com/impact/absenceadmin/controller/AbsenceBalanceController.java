@@ -1,7 +1,6 @@
 package com.impact.absenceadmin.controller;
 
 import com.impact.absenceadmin.model.AbsenceBalance;
-import com.impact.absenceadmin.model.User;
 import com.impact.absenceadmin.repository.UserRepository;
 import com.impact.absenceadmin.service.AbsenceBalanceService;
 
@@ -22,17 +21,17 @@ public class AbsenceBalanceController {
         this.userRepository = userRepository;
     }
 
-    @GetMapping("/me")
+    @GetMapping("/")
     public ResponseEntity<?> getMyBalance() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String username = authentication.getName();
 
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
-
-        AbsenceBalance balance = absenceBalanceService.getLeaveBalance(user);
-
-        return ResponseEntity.ok(balance);
+        return userRepository.findByUsername(username)
+            .map(user -> {
+                AbsenceBalance balance = absenceBalanceService.getLeaveBalance(user);
+                return ResponseEntity.ok(balance);
+            })
+            .orElseGet(() -> ResponseEntity.notFound().build());
     }
 }
 

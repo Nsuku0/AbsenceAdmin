@@ -51,7 +51,6 @@ public class AuthController {
         return ResponseEntity.ok("User registered successfully");
     }
 
-    // For Basic Auth, login is handled by Spring Security, so no explicit login endpoint required.
 }
 
 @Data
