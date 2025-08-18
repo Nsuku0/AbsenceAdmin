@@ -61,7 +61,7 @@ The project includes simple HTML files under `src/main/resources/static` for man
 2. **Open your browser** and go to:
    - [http://localhost:8080/home.html](http://localhost:8080/home.html)
    - [http://localhost:8080/my-requests.html](http://localhost:8080/my-requests.html)
-3. **Login/Register** as needed (use `/api/auth/register` endpoint or your own login page).
+3. **Login/Register** as needed (use `/api/auth/register` endpoint ).
 4. **Interact** with the UI to test API features:
    - Submit requests, view balances, filter requests, and logout.
 
